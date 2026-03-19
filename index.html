@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星火创作者中心 - 开启创作之旅</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2563eb",
+                        "primary-blue": "#2563eb",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        publicSans: ["Inter", "Noto Sans SC", "sans-serif"],
+                        display: ["Spline Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        body {
+            font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', sans-serif;
+            @apply bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .sidebar-link-active {
+            @apply bg-blue-50 text-primary border-r-4 border-primary dark:bg-blue-900/20;
+        }
+        @keyframes custom-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .animate-pulse-slow {
+            animation: custom-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .tag-checkbox:checked + label {
+            @apply bg-primary text-white border-primary;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="root"></div>
+
+    <!-- React and Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Common Components ---
+        const EditorContactCard = ({ children }) => {
+            const [isHovered, setIsHovered] = useState(false);
+            const editorData = {
+                name: "清风",
+                qq: "2851998877",
+                avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAczqoCsPX7l_4MSObpm6I3gZi8Ltccn1q64flUnSJg3j_nivwXmLLKfXdGqha-ko0mv0mgiBgQIEXU29CpdctFa0_Yut7xgrlh_NZ_b0dN9AO2ETEVTB6mB0U0aCbi3DrlzuBzqbHXSBHEqorrvkZti__G__8frPb5J5xKRYgF5Bi5q_0qDmeGQeLY9Be7UZnw4_F44dXbsRZJU2TG8gzUuJ0vs7P-woBYeCDmo_WkpMvv2s9zjeOk0STdQsstiBp7W2It58kRVC4",
+                bio: "为人热情好说话，老牌编辑，勤奋负责，有问必答！帮助作家有方向性地改善作品。"
+            };
+
+            const copyQQ = (e) => {
+                e.stopPropagation();
+                navigator.clipboard.writeText(editorData.qq);
+                alert('QQ号已复制到剪贴板');
+            };
+
+            return (
+                <div className="relative inline-block" 
+                     onMouseEnter={() => setIsHovered(true)} 
+                     onMouseLeave={() => setIsHovered(false)}>
+                    {children}
+                    {isHovered && (
+                        <div className="absolute bottom-full left-0 mb-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-5 z-[100] animate-in fade-in slide-in-from-bottom-2 duration-200">
+                            <div className="flex items-center gap-4 mb-4">
+                                <img src={editorData.avatar} className="w-14 h-14 rounded-full object-cover border-2 border-primary/10" alt="Avatar" />
+                                <div>
+                                    <h4 className="text-lg font-bold text-slate-900 dark:text-white">{editorData.name}</h4>
+                                    <div className="flex items-center gap-1.5 mt-1 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-lg">
+                                        <span className="text-[11px] font-mono text-primary font-bold">QQ: {editorData.qq}</span>
+                                        <button onClick={copyQQ} className="material-symbols-outlined text-[14px] text-primary hover:scale-110 transition-transform">content_copy</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed italic">
+                                    “{editorData.bio}”
+                                </p>
+                            </div>
+                            <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white dark:bg-slate-900 border-r border-b border-slate-100 dark:border-slate-800 rotate-45"></div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+        const Navbar = ({ isDashboard = false }) => {
+            const navigate = useNavigate();
+            const toggleDark = () => document.documentElement.classList.toggle('dark');
+            
+            return (
+                <nav className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 sticky top-0 z-50">
+                    <div className="max-w-[1440px] mx-auto flex justify-between items-center">
+                        <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+                            <div className="bg-primary p-1.5 rounded-lg flex items-center justify-center">
+                                <span className="material-symbols-outlined text-white text-[20px]">edit_square</span>
+                            </div>
+                            <span className="text-xl font-bold tracking-tight text-slate-800 dark:text-white">创作者中心</span>
+                            {isDashboard && <span className="ml-2 px-2 py-0.5 bg-blue-50 text-primary text-xs font-semibold rounded uppercase">工作台</span>}
+                        </div>
+                        <div className="flex items-center gap-6">
+                            <div className="hidden md:flex items-center gap-6">
+                                <a className="text-slate-500 hover:text-primary transition-colors text-sm" href="#">帮助文档</a>
+                            </div>
+                            <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-700"></div>
+                            {isDashboard && (
+                                <div className="flex items-center gap-3">
+                                    <div className="text-right hidden sm:block">
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">林深时见鹿</p>
+                                        <p className="text-[10px] text-slate-400 uppercase">UID: 882901</p>
+                                    </div>
+                                    <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 overflow-hidden cursor-pointer" onClick={() => navigate('/profile')}>
+                                        <img alt="Avatar" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRNGaH2x7z0dhoaah-vtLEiS8n3gPDVhhzS514mhez_fi-uMGRlyD0Fz4PIUvPCh0aynSS5iadk6T47tepm_5KmwfRXhx_lPkgfZf4b9SyPbewTJg8Ccy15e10j3yFHCa7Jg5kLEUY3WKkC30iilhTbvi3w-BOBjaaBXbmJAlxx07Z6Svaxm7PR6fMrQyPvbc2Q9Xu0FuFDPjhPAQjDNXEM_snj32xTUrPLSukUp_5qDpyF75qBEsmiAEByyxsKyqMaxwb4EMB-HY" />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-900">
+                <div className="max-w-[1440px] mx-auto px-6">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="flex justify-center gap-8">
+                            <a className="text-slate-500 hover:text-primary text-sm transition-colors" href="#">关于我们</a>
+                            <a className="text-slate-500 hover:text-primary text-sm transition-colors" href="#">服务协议</a>
+                            <a className="text-slate-500 hover:text-primary text-sm transition-colors" href="#">隐私政策</a>
+                            <a className="text-slate-500 hover:text-primary text-sm transition-colors" href="#">作者规范</a>
+                        </div>
+                        <p className="text-slate-400 text-xs tracking-wide">© 2026 点众文学 · 创作梦想，从此起航</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        // --- Screen Components ---
+
+        // Screen 1: Login
+        const LoginScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar />
+                    <main className="flex-1 flex items-center justify-center py-12 px-6">
+                        <div className="w-full max-w-[440px]">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-10 border border-slate-100 dark:border-slate-800">
+                                <div className="text-center mb-10">
+                                    <h2 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">登录 / 注册</h2>
+                                    <p className="text-slate-500 dark:text-slate-400 mt-3 text-base">欢迎来到点众创作者中心，开启创作之旅</p>
+                                </div>
+                                <div className="space-y-6">
+                                    <div className="flex border-b border-slate-100 dark:border-slate-800 mb-6">
+                                        <button className="flex-1 pb-3 text-sm font-semibold text-primary border-b-2 border-primary">验证码登录</button>
+                                        <button className="flex-1 pb-3 text-sm font-semibold text-slate-400">密码登录</button>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">手机号 / 账号</label>
+                                        <div className="relative group">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary">
+                                                <span className="material-symbols-outlined text-[22px]">person</span>
+                                            </span>
+                                            <input className="w-full pl-12 pr-4 py-3.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-primary outline-none transition-all" placeholder="请输入手机号" type="text"/>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-3 mt-6">
+                                        <div className="relative flex-1 group">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary">
+                                                <span className="material-symbols-outlined text-[22px]">verified_user</span>
+                                            </span>
+                                            <input className="w-full pl-12 pr-4 py-3.5 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl outline-none" placeholder="6位验证码" type="text"/>
+                                        </div>
+                                        <button className="px-5 py-3.5 bg-white dark:bg-slate-800 text-primary font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-sm whitespace-nowrap">获取验证码</button>
+                                    </div>
+                                    <button onClick={() => navigate('/onboarding')} className="w-full py-4 bg-primary text-white font-bold rounded-xl hover:opacity-90 shadow-lg shadow-blue-500/25 transition-all active:scale-[0.98] text-lg mt-2">
+                                        立即登录 / 注册
+                                    </button>
+                                    <div className="pt-4">
+                                        <label className="flex items-start gap-3 cursor-pointer group">
+                                            <input defaultChecked className="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox"/>
+                                            <span className="text-xs leading-relaxed text-slate-500">
+                                                我已阅读并同意 <a className="text-primary hover:underline">《作者入驻协议与声明》</a> 和 <a className="text-primary hover:underline">《隐私权保护政策》</a>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="mt-8 text-center text-slate-400 text-sm italic">“每一个火花都值得被点亮”</p>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 2: Onboarding Selection
+        const OnboardingSelection = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar />
+                    <main className="flex-1 flex items-center justify-center p-6">
+                        <div className="max-w-4xl w-full">
+                            <div className="text-center mb-12">
+                                <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">欢迎加入点众创作者中心</h1>
+                                <p className="text-lg text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">请根据您的实际情况选择入驻路径，开启您的创作之旅。</p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <button onClick={() => navigate('/info-setup/normal')} className="group relative bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 p-10 rounded-3xl text-left transition-all duration-300 hover:border-primary hover:shadow-2xl">
+                                    <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-slate-400 mb-8 group-hover:bg-blue-50 group-hover:text-primary transition-colors">
+                                        <span className="material-symbols-outlined text-4xl">workspace_premium</span>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">常规入驻</h3>
+                                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">适用于尚未获得签约邀请的新创作者。完成信息填写即可入驻。</p>
+                                    <div className="mt-10 flex items-center text-primary font-bold text-sm">
+                                        立即开始 <span className="material-symbols-outlined ml-1 text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                    </div>
+                                </button>
+                                <button onClick={() => navigate('/info-setup/invite')} className="group relative bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 p-10 rounded-3xl text-left transition-all duration-300 hover:border-primary hover:shadow-2xl">
+                                    <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-slate-400 mb-8 group-hover:bg-blue-50 group-hover:text-primary transition-colors">
+                                        <span className="material-symbols-outlined text-4xl">rocket_launch</span>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">邀请码入驻</h3>
+                                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">适用于已获编辑邀请的创作者。凭伯乐邀请码快速进入“绿色通道”。</p>
+                                    <div className="mt-10 flex items-center text-primary font-bold text-sm">
+                                        填写邀请码 <span className="material-symbols-outlined ml-1 text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 7 & 8: Info Setup (Combined)
+        const InfoSetup = () => {
+            const { type } = ReactRouterDOM.useParams();
+            const navigate = useNavigate();
+            const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+            const [inviteCode, setInviteCode] = useState("");
+            const [inviteStatus, setInviteStatus] = useState(null); // 'success', 'error', or null
+            
+            // Form state
+            const [selections, setSelections] = useState({
+                lengths: [], // 多选: 长篇, 短篇
+                channel: "", // 单选: 男频, 女频
+                categories: [] // 多选: max 5
+            });
+
+            const handleInviteBlur = () => {
+                if (!inviteCode) {
+                    setInviteStatus(null);
+                    return;
+                }
+                if (inviteCode === "123") {
+                    setInviteStatus("success");
+                } else {
+                    setInviteStatus("error");
+                }
+            };
+
+            const maleCategories = ["脑洞", "玄幻", "仙侠", "都市", "奇幻", "历史", "武侠", "军事", "校园", "悬疑", "科幻", "游戏", "竞技", "故事"];
+            const femaleCategories = ["现代言情", "古代言情", "幻想言情", "青春校园", "女生悬疑", "快穿次元"];
+
+            const handleLengthToggle = (len) => {
+                setSelections(prev => ({
+                    ...prev,
+                    lengths: prev.lengths.includes(len) 
+                        ? prev.lengths.filter(l => l !== len)
+                        : [...prev.lengths, len]
+                }));
+            };
+
+            const handleChannelChange = (channel) => {
+                setSelections(prev => ({ 
+                    ...prev, 
+                    channel, 
+                    categories: [] // 切换频道时清空已选分类
+                }));
+            };
+
+            const handleCategoryToggle = (cat) => {
+                setSelections(prev => {
+                    if (prev.categories.includes(cat)) {
+                        return { ...prev, categories: prev.categories.filter(c => c !== cat) };
+                    }
+                    if (prev.categories.length >= 5) return prev;
+                    return { ...prev, categories: [...prev.categories, cat] };
+                });
+            };
+
+            const getDisplayValue = () => {
+                if (selections.lengths.length === 0 && !selections.channel && selections.categories.length === 0) {
+                    return "请选择创作方向";
+                }
+                const parts = [];
+                if (selections.lengths.length > 0) parts.push(selections.lengths.join('/'));
+                if (selections.channel) parts.push(selections.channel);
+                if (selections.categories.length > 0) parts.push(selections.categories.join(','));
+                return parts.join(' · ');
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar />
+                    <main className="max-w-4xl mx-auto px-4 py-12 w-full">
+                        <div className="flex items-center justify-center max-w-2xl mx-auto mb-16 relative">
+                            <div className="flex flex-col items-center z-10">
+                                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold ring-4 ring-blue-500/10 shadow-lg shadow-blue-500/20">1</div>
+                                <span className="absolute -bottom-8 text-sm font-semibold text-primary whitespace-nowrap">作者信息</span>
+                            </div>
+                            <div className="w-32 h-0.5 bg-slate-200 dark:bg-slate-700 mx-4"></div>
+                            <div className="flex flex-col items-center z-10">
+                                <div className="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 font-bold">2</div>
+                                <span className="absolute -bottom-8 text-sm font-medium text-slate-400 whitespace-nowrap">上传稿件</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-10 mt-12">
+                            <form className="space-y-8">
+                                {type === 'invite' && (
+                                    <div className="space-y-6 pb-8 border-b border-slate-100 dark:border-slate-800">
+                                        <div className="flex items-center gap-2">
+                                            <span className="material-symbols-outlined text-primary text-xl">verified_user</span>
+                                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">邀请码核验</h2>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <input 
+                                                className={`w-full md:w-1/2 px-4 py-3 rounded-xl border bg-white dark:bg-slate-800 outline-none transition-all ${inviteStatus === 'error' ? 'border-red-500 focus:border-red-500' : 'border-slate-200 dark:border-slate-700 focus:border-primary'}`} 
+                                                placeholder="请输入邀请码" 
+                                                type="text" 
+                                                value={inviteCode}
+                                                onChange={(e) => setInviteCode(e.target.value)}
+                                                onBlur={handleInviteBlur}
+                                            />
+                                            {inviteStatus === 'success' && (
+                                                <div className="space-y-4 animate-in fade-in slide-in-from-top-1">
+                                                    <div className="flex items-center gap-1.5 text-emerald-600 text-sm font-medium">
+                                                        <span className="material-symbols-outlined text-lg">check_circle</span>
+                                                        验证成功，为您匹配到对应专属编辑
+                                                    </div>
+                                                    <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-6 flex items-center gap-5 animate-in zoom-in-95 duration-300">
+                                                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAczqoCsPX7l_4MSObpm6I3gZi8Ltccn1q64flUnSJg3j_nivwXmLLKfXdGqha-ko0mv0mgiBgQIEXU29CpdctFa0_Yut7xgrlh_NZ_b0dN9AO2ETEVTB6mB0U0aCbi3DrlzuBzqbHXSBHEqorrvkZti__G__8frPb5J5xKRYgF5Bi5q_0qDmeGQeLY9Be7UZnw4_F44dXbsRZJU2TG8gzUuJ0vs7P-woBYeCDmo_WkpMvv2s9zjeOk0STdQsstiBp7W2It58kRVC4" className="w-16 h-16 rounded-full border-2 border-white dark:border-slate-800 shadow-sm" />
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center gap-2">
+                                                                <h4 className="font-bold text-slate-900 dark:text-white">清风</h4>
+                                                            </div>
+                                                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">“欢迎加入我的战队，期待与你共同打造爆款作品！”</p>
+                                                            <div className="mt-3 flex gap-4">
+                                                                <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-2 py-1 rounded border border-blue-100 dark:border-blue-800">
+                                                                    <span className="text-xs font-mono text-primary font-bold">QQ: 2851998877</span>
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.preventDefault();
+                                                                            navigator.clipboard.writeText("2851998877");
+                                                                            alert('QQ号已复制到剪贴板');
+                                                                        }} 
+                                                                        className="material-symbols-outlined text-[14px] text-primary hover:scale-110 transition-transform cursor-pointer"
+                                                                    >
+                                                                        content_copy
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {inviteStatus === 'error' && (
+                                                <div className="flex items-center gap-1.5 text-red-500 text-sm font-medium animate-in fade-in slide-in-from-top-1">
+                                                    <span className="material-symbols-outlined text-lg">error</span>
+                                                    邀请码不正确，请输入正确的邀请码
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="space-y-6">
+                                    <div className="flex items-center gap-2">
+                                        <span className="material-symbols-outlined text-primary text-xl">account_circle</span>
+                                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">作者公开信息</h2>
+                                    </div>
+                                    <div className="flex items-start gap-6">
+                                        <div className="w-24 h-24 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-all">
+                                            <span className="material-symbols-outlined text-slate-400">photo_camera</span>
+                                            <span className="text-[10px] text-slate-500">点击上传</span>
+                                        </div>
+                                        <div className="pt-4">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">建议使用 500x500px 以上正方形图片，小于 2MB</p>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-6">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">作者笔名</label>
+                                            <input className="w-full md:w-1/2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary" placeholder="请输入您的创作笔名" type="text" />
+                                        </div>
+                                        <div className="space-y-3">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">创作分类（主攻方向）</label>
+                                            <button 
+                                                type="button"
+                                                onClick={() => setIsCategoryModalOpen(true)}
+                                                className="w-full md:w-1/2 flex items-center justify-between px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-primary transition-colors text-left"
+                                            >
+                                                <span className={selections.categories.length > 0 ? "text-slate-900 dark:text-white" : "text-slate-400"}>
+                                                    {getDisplayValue()}
+                                                </span>
+                                                <span className="material-symbols-outlined text-slate-400">chevron_right</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">个人简介</label>
+                                        <textarea className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary h-24 resize-none" placeholder="简单介绍一下您的创作经历和风格..."></textarea>
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end gap-4 pt-8 border-t border-slate-100 dark:border-slate-800">
+                                    <button onClick={() => navigate('/onboarding')} className="px-8 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium">上一步</button>
+                                    <button onClick={() => navigate('/upload-manuscript')} className="px-8 py-3 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-blue-500/20" type="button">下一步：上传作品</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        {isCategoryModalOpen && (
+                            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                                <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                                    <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                                        <h3 className="text-lg font-bold">选择创作方向</h3>
+                                        <button onClick={() => setIsCategoryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><span className="material-symbols-outlined">close</span></button>
+                                    </div>
+                                    <div className="p-6 overflow-y-auto space-y-8">
+                                        {/* 1. 篇幅偏好 */}
+                                        <section className="space-y-4">
+                                            <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-primary rounded-full"></span>篇幅偏好 (多选)
+                                            </h4>
+                                            <div className="flex gap-3">
+                                                {["长篇", "短篇"].map(opt => (
+                                                    <button 
+                                                        key={opt}
+                                                        onClick={() => handleLengthToggle(opt)}
+                                                        className={`px-6 py-2 rounded-lg border text-sm transition-all ${selections.lengths.includes(opt) ? 'bg-primary border-primary text-white' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary'}`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </section>
+
+                                        {/* 2. 男女频 */}
+                                        <section className="space-y-4">
+                                            <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-primary rounded-full"></span>男女频选择（单选）
+                                            </h4>
+                                            <div className="flex gap-3">
+                                                {["男频", "女频"].map(opt => (
+                                                    <button 
+                                                        key={opt}
+                                                        onClick={() => handleChannelChange(opt)}
+                                                        className={`px-6 py-2 rounded-lg border text-sm transition-all ${selections.channel === opt ? 'bg-primary border-primary text-white' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-primary'}`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </section>
+
+                                        {/* 3. 作品分类 */}
+                                        <section className="space-y-4">
+                                            <div className="flex justify-between items-center">
+                                                <h4 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                                    <span className="w-1 h-4 bg-primary rounded-full"></span>创作分类（最多选5个）
+                                                </h4>
+                                                {selections.channel && <span className="text-xs text-slate-400">已选 {selections.categories.length}/5</span>}
+                                            </div>
+                                            
+                                            {!selections.channel ? (
+                                                <div className="py-8 text-center border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-xl">
+                                                    <p className="text-slate-400 text-sm">请先选择男女频以显示对应分类</p>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-6">
+                                                    <div className="space-y-3">
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {(selections.channel === "男频" ? maleCategories : femaleCategories).map(cat => (
+                                                                <button 
+                                                                    key={cat}
+                                                                    onClick={() => handleCategoryToggle(cat)}
+                                                                    className={`px-3 py-1.5 rounded-md border text-xs transition-all ${selections.categories.includes(cat) ? 'bg-blue-50 border-primary text-primary font-medium' : 'border-slate-100 dark:border-slate-800 text-slate-500 hover:border-primary'}`}
+                                                                >
+                                                                    {cat}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </section>
+                                    </div>
+                                    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
+                                        <button onClick={() => setIsCategoryModalOpen(false)} className="px-8 py-2.5 bg-primary text-white rounded-xl font-bold shadow-lg shadow-blue-500/20">完成选择</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        // Screen 6: Upload Manuscript
+        const UploadManuscript = () => {
+            const navigate = useNavigate();
+            const [isModalOpen, setIsModalOpen] = useState(false);
+            const [isUploaded, setIsUploaded] = useState(false);
+            const [introText, setIntroText] = useState("");
+            const [chargeType, setChargeType] = useState("free");
+            
+            // Preview State
+            const [activeChapterIndex, setActiveChapterIndex] = useState(0);
+            const [chapters, setChapters] = useState([
+                { title: "第一章：星火初现", content: "在那片被遗忘的星云深处，微弱的光芒开始汇聚。少年抬起头，眼中映照着万年未见的异象。这不是普通的流星，而是命运的齿轮开始转动的声音。\n\n“你听到了吗？”老者沙哑的声音从背后传来，带着一丝颤抖。少年没有回头，他能感觉到空气中弥漫着一种从未有过的能量，那是名为‘星火’的传承在觉醒。" },
+                { title: "第二章：觉醒契机", content: "祭坛之上，狂风呼啸。原本沉寂的石柱开始发出阵阵轰鸣，古老的铭文闪烁着刺眼的幽蓝光芒。\n\n林深紧握着双拳，汗水顺着脸颊滑落。他能感觉到体内的血液在沸腾，仿佛有一头沉睡的巨兽正在苏醒。这不仅仅是力量的传承，更是整个人类文明最后的希望。" },
+                { title: "第三章：远古回响", content: "当林深踏入神庙的大门时，时间仿佛静止了。四周的壁画记录着亿万年前的那场神魔大战，每一笔都充满了苍凉与悲壮。\n\n他停在一幅巨大的星图前，手指轻轻触摸着那个代表故乡的坐标。就在那一刻，一段不属于他的记忆如潮水般涌入脑海，那是先辈们临终前的最后叮嘱。" }
+            ]);
+
+            const handleConfirmImport = () => {
+                setIsUploaded(true);
+                setIsModalOpen(false);
+            };
+
+            const handleChapterContentChange = (e) => {
+                const newChapters = [...chapters];
+                newChapters[activeChapterIndex].content = e.target.value;
+                setChapters(newChapters);
+            };
+
+            const handleChapterTitleChange = (e) => {
+                const newChapters = [...chapters];
+                newChapters[activeChapterIndex].title = e.target.value;
+                setChapters(newChapters);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar />
+                    <main className="max-w-4xl mx-auto py-12 px-4 w-full">
+                        <div className="flex items-center justify-center mb-12">
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold">1</div>
+                                <span className="mt-2 text-sm text-slate-500">作者信息</span>
+                            </div>
+                            <div className="w-32 h-1 bg-primary mx-4"></div>
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold">2</div>
+                                <span className="mt-2 text-sm font-bold">上传稿件</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 md:p-12">
+                            <h1 className="text-2xl font-bold mb-2">第二步：上传作品投稿</h1>
+                            <p className="text-slate-500 mb-8">支持本地导入Word或直接在线创建文本</p>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                                <div className="space-y-6">
+                                    <button onClick={handleConfirmImport} className="w-full group p-10 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-primary flex flex-col items-center transition-all bg-slate-50/50 dark:bg-slate-800/30">
+                                        <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                            <span className="material-icons text-4xl">cloud_upload</span>
+                                        </div>
+                                        <span className="text-xl font-bold text-slate-900 dark:text-white">导入作品文件</span>
+                                        <span className="text-sm text-slate-500 mt-2">点击或拖拽文件至此上传</span>
+                                        <div className="mt-4 px-4 py-1.5 bg-white dark:bg-slate-700 rounded-full text-xs font-medium text-slate-500 border border-slate-100 dark:border-slate-600">支持 doc / docx / txt</div>
+                                    </button>
+
+                                    <button className="w-full group p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-primary flex items-center gap-4 transition-all">
+                                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center group-hover:bg-blue-50 group-hover:text-primary transition-colors">
+                                            <span className="material-icons text-2xl">edit_note</span>
+                                        </div>
+                                        <div className="text-left">
+                                            <span className="block text-lg font-bold text-slate-800 dark:text-slate-200">在线创建</span>
+                                            <span className="block text-xs text-slate-400">直接在网页端码字，实时保存</span>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 h-full flex flex-col">
+                                    <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-200/50 dark:border-slate-700/50">
+                                        <h4 className="font-bold flex items-center gap-2 text-slate-800 dark:text-slate-200">
+                                            <span className="material-symbols-outlined text-primary">info</span>
+                                            上传须知与要求
+                                        </h4>
+                                        <a href="#" className="text-primary text-xs font-bold flex items-center gap-1 hover:underline bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 rounded-lg transition-colors">
+                                            <span className="material-symbols-outlined text-sm">download</span>
+                                            下载示例文件
+                                        </a>
+                                    </div>
+                                    <ul className="text-sm text-slate-500 dark:text-slate-400 space-y-3 flex-1">
+                                        <li className="flex gap-2">
+                                            <span className="text-primary font-bold">•</span>
+                                            <span>支持格式：<strong className="text-slate-700 dark:text-slate-200">.doc / .docx / .txt</strong></span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span className="text-primary font-bold">•</span>
+                                            <span>字数要求：稿件总字数需 <strong className="text-slate-700 dark:text-slate-200">大于 6000 字</strong>，单章建议 <strong className="text-slate-700 dark:text-slate-200">2000-3000 字</strong></span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span className="text-primary font-bold">•</span>
+                                            <span>大小限制：单个文件不超过 <strong className="text-slate-700 dark:text-slate-200">50MB</strong></span>
+                                        </li>
+                                        <li className="flex gap-2">
+                                            <span className="text-primary font-bold">•</span>
+                                            <span>章节识别：系统将根据关键词自动拆分章节，请确保章节标题独立成行。</span>
+                                        </li>
+                                        <li className="flex gap-2 bg-white/50 dark:bg-slate-900/30 p-2 rounded-lg border border-slate-100 dark:border-slate-700">
+                                            <span className="text-primary font-bold">!</span>
+                                            <span className="text-xs">建议：使用 <code className="text-primary font-mono font-bold">##第一卷</code> 标识卷名，使用 <code className="text-primary font-mono font-bold">###第一章</code> 标识章名以获得最佳解析效果。</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {isUploaded && (
+                                <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
+                                    <div className="bg-slate-50 dark:bg-slate-800/30 rounded-xl p-4 flex items-center justify-between border border-slate-100 dark:border-slate-800">
+                                        <div className="flex items-center space-x-4">
+                                            <div className="w-10 h-10 rounded bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm text-primary"><span className="material-icons">description</span></div>
+                                            <div>
+                                                <p className="text-sm font-semibold">我的连载小说测试作品.docx</p>
+                                                <p className="text-xs text-slate-400">2.4 MB · 已上传解析成功</p>
+                                            </div>
+                                        </div>
+                                        <button onClick={() => setIsUploaded(false)} className="text-slate-400 hover:text-red-500 p-2 rounded-lg"><span className="material-icons text-xl">delete_outline</span></button>
+                                    </div>
+
+                                    {/* 章节内容预览区 */}
+                                    <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col md:flex-row h-[500px] bg-slate-50/50 dark:bg-slate-900/50">
+                                        <aside className="w-full md:w-64 border-r border-slate-200 dark:border-slate-700 overflow-y-auto bg-white dark:bg-slate-900/80">
+                                            <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                                <h4 className="text-sm font-bold flex items-center gap-2">
+                                                    <span className="material-symbols-outlined text-primary text-lg">list_alt</span>
+                                                    章节目录 ({chapters.length})
+                                                </h4>
+                                            </div>
+                                            <div className="divide-y divide-slate-50 dark:divide-slate-800/50">
+                                                {chapters.map((chapter, index) => (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => setActiveChapterIndex(index)}
+                                                        className={`w-full text-left px-4 py-3 text-sm transition-colors flex items-center gap-2 ${activeChapterIndex === index ? 'bg-blue-50 dark:bg-blue-900/20 text-primary font-semibold' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}
+                                                    >
+                                                        <span className="text-[10px] opacity-50 font-mono">{String(index + 1).padStart(2, '0')}</span>
+                                                        <span className="truncate">{chapter.title}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </aside>
+                                        <main className="flex-1 flex flex-col bg-white dark:bg-slate-900">
+                                            <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                                <input 
+                                                    className="text-lg font-bold bg-transparent border-none focus:ring-0 p-0 w-full text-slate-900 dark:text-white"
+                                                    value={chapters[activeChapterIndex].title}
+                                                    onChange={handleChapterTitleChange}
+                                                    placeholder="章节标题"
+                                                />
+                                                <span className="text-[10px] text-slate-400 whitespace-nowrap ml-4">编辑模式</span>
+                                            </div>
+                                            <textarea
+                                                className="flex-1 p-6 text-slate-700 dark:text-slate-300 leading-relaxed bg-transparent border-none focus:ring-0 resize-none font-serif text-lg"
+                                                value={chapters[activeChapterIndex].content}
+                                                onChange={handleChapterContentChange}
+                                                placeholder="在此输入章节正文内容..."
+                                            ></textarea>
+                                            <div className="px-6 py-3 border-t border-slate-50 dark:border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+                                                <span>共 {chapters[activeChapterIndex].content.length} 字</span>
+                                                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 内容已自动保存</span>
+                                            </div>
+                                        </main>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">篇幅类型</label>
+                                            <div className="flex gap-6 py-2.5">
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="lengthType" className="text-primary focus:ring-primary" defaultChecked />
+                                                    <span className="text-sm">短篇</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="lengthType" className="text-primary focus:ring-primary" />
+                                                    <span className="text-sm">长篇</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">男女频</label>
+                                            <div className="flex gap-6 py-2.5">
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="genderType" className="text-primary focus:ring-primary" defaultChecked />
+                                                    <span className="text-sm">男频</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="genderType" className="text-primary focus:ring-primary" />
+                                                    <span className="text-sm">女频</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">作品分类</label>
+                                            <select className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary">
+                                                <option value="">请选择分类</option>
+                                                <option value="1">玄幻仙侠</option>
+                                                <option value="2">现代都市</option>
+                                                <option value="3">历史竞技</option>
+                                                <option value="4">科幻灵异</option>
+                                                <option value="5">现代言情</option>
+                                                <option value="6">穿越古言</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">作品标签</label>
+                                            <select className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary">
+                                                <option value="">请选择标签</option>
+                                                <option value="1">系统</option>
+                                                <option value="2">无敌</option>
+                                                <option value="3">热血</option>
+                                                <option value="4">甜宠</option>
+                                                <option value="5">爽文</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-4 md:col-span-2">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">收费章节设置</label>
+                                            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-sm text-slate-600 dark:text-slate-400">设置收费起始：</span>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-sm text-slate-500">从第</span>
+                                                        <input type="number" min="1" defaultValue="1" className="w-24 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary text-center text-sm" />
+                                                        <span className="text-sm text-slate-500">章开始收费</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2 md:col-span-2 relative">
+                                            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">作品简介</label>
+                                            <div className="relative">
+                                                <textarea 
+                                                    maxLength={300}
+                                                    value={introText}
+                                                    onChange={(e) => setIntroText(e.target.value)}
+                                                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:border-primary h-32 resize-none" 
+                                                    placeholder="请填写吸引人的作品介绍..."
+                                                ></textarea>
+                                                <div className="absolute bottom-3 right-4 text-xs text-slate-400">
+                                                    <span className={introText.length >= 300 ? 'text-red-500' : ''}>{introText.length}</span> / 300
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-10">
+                                <button onClick={() => navigate(-1)} className="w-full sm:w-auto px-10 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700">上一步</button>
+                                <div className="flex gap-4 w-full sm:w-auto">
+                                    <button onClick={() => navigate('/dashboard')} className="flex-1 sm:flex-none px-6 py-2.5 text-slate-500">跳过</button>
+                                    <button onClick={() => navigate('/status')} className="flex-1 sm:flex-none px-8 py-2.5 bg-primary text-white font-medium rounded-lg shadow-lg shadow-blue-900/10">提交审核</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p className="text-center mt-8 text-slate-400 text-xs">© 2026 创作者平台 · 创作梦想，从此起航</p>
+                    </main>
+
+                </div>
+            );
+        };
+
+        // Screen 4: Status
+        const StatusScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-background-dark">
+                    <Navbar />
+                    <main className="flex flex-1 justify-center py-10 px-4">
+                        <div className="max-w-[640px] flex-1">
+                            <div className="mb-8 bg-white dark:bg-slate-900 rounded-xl p-8 text-center border border-slate-100 dark:border-slate-800 shadow-sm">
+                                <div className="mb-6 flex h-20 w-20 mx-auto items-center justify-center rounded-full bg-blue-50 text-primary">
+                                    <span className="material-symbols-outlined !text-5xl">schedule</span>
+                                </div>
+                                <h1 className="text-2xl font-bold mb-4">稿件已提交，正在审核中</h1>
+                                <p className="text-slate-500 max-w-md mx-auto">您的稿件已成功提交，预计在 1-3 个工作日内完成审核。审核结果将通过站内信通知您。</p>
+                            </div>
+
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800"><h3 className="font-bold">申请详情</h3></div>
+                                <div className="p-6 space-y-4">
+                                    <div className="flex justify-between items-center"><p className="text-slate-500 text-sm">作品名称</p><p className="font-medium">我的连载小说测试作品</p></div>
+                                    <div className="flex justify-between items-center"><p className="text-slate-500 text-sm">提交时间</p><p className="font-medium">2026-03-05 14:30:00</p></div>
+                                    <div className="flex justify-between items-center"><p className="text-slate-500 text-sm">当前进度</p><div className="flex items-center gap-2"><span className="size-2 rounded-full bg-amber-500"></span><p className="text-amber-600 font-bold">审核中</p></div></div>
+                                </div>
+                            </div>
+
+                            <div className="mt-10 flex flex-col items-center gap-4">
+                                <button onClick={() => navigate('/dashboard')} className="min-w-[240px] h-12 bg-primary text-white font-bold rounded-xl shadow-lg shadow-blue-500/20">返回工作台</button>
+                                <EditorContactCard>
+                                    <button className="flex items-center gap-2 text-primary font-semibold hover:text-blue-700 transition-colors py-2 px-4 rounded-lg">
+                                        <span className="material-symbols-outlined text-xl">contact_support</span>
+                                        联系专属编辑
+                                    </button>
+                                </EditorContactCard>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Screen 3: Dashboard
+        const Dashboard = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar isDashboard />
+                    <div className="flex flex-1 max-w-[1440px] mx-auto w-full">
+                        <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 py-8 hidden lg:block h-[calc(100vh-61px)] sticky top-[61px]">
+                            <div className="px-4 mb-8">
+                                <button onClick={() => navigate('/upload-manuscript')} className="w-full py-3 bg-primary text-white rounded-xl font-bold shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+                                    <span className="material-symbols-outlined text-xl">add</span>新建作品
+                                </button>
+                            </div>
+                            <nav className="space-y-1">
+                                <a className="sidebar-link-active flex items-center gap-3 px-6 py-4 font-semibold"><span className="material-symbols-outlined">dashboard</span> 工作台</a>
+                                <a className="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:text-primary"><span className="material-symbols-outlined">book</span> 作品管理</a>
+                                <a className="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:text-primary"><span className="material-symbols-outlined">analytics</span> 数据中心</a>
+                                <a className="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:text-primary"><span className="material-symbols-outlined">payments</span> 收益结算</a>
+                            </nav>
+                            <div className="absolute bottom-6 left-4 right-4 bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
+                                <p className="text-xs text-slate-500 mb-1">遇到问题？</p>
+                                <EditorContactCard>
+                                    <a className="text-xs font-bold text-primary flex items-center gap-1 cursor-pointer">联系专属编辑 <span className="material-symbols-outlined text-sm">arrow_forward</span></a>
+                                </EditorContactCard>
+                            </div>
+                        </aside>
+
+                        <main className="flex-1 p-8 overflow-y-auto bg-slate-50 dark:bg-background-dark">
+                            <div className="max-w-4xl mx-auto space-y-8">
+                                <div>
+                                    <h2 className="text-2xl font-bold">下午好，林深时见鹿</h2>
+                                    <p className="text-slate-500 mt-1">您的签约申请已提交，请耐心等待审核结果。</p>
+                                </div>
+
+                                <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-8">
+                                    <div className="flex justify-between items-center mb-10">
+                                        <div>
+                                            <h3 className="text-lg font-bold flex items-center gap-2"><span className="material-symbols-outlined text-primary">assignment_turned_in</span>入驻与签约进度</h3>
+                                            <p className="text-sm text-slate-400 mt-1">编辑正在对您的稿件进行全方位评估</p>
+                                        </div>
+                                        <div className="flex items-center gap-2"><span className="text-sm font-semibold">完成度</span><span className="text-2xl font-bold text-primary">75%</span></div>
+                                    </div>
+                                    <div className="relative flex justify-between px-2 mb-10">
+                                        <div className="absolute top-5 left-0 w-full h-[2px] bg-slate-100 dark:bg-slate-800 -z-0"></div>
+                                        <div className="absolute top-5 left-0 w-[75%] h-[2px] bg-primary -z-0"></div>
+                                        {["完成注册", "上传作品", "稿件审核", "官方签约"].map((step, i) => (
+                                            <div key={step} className="flex flex-col items-center relative z-10">
+                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-900 ${i < 2 ? 'bg-primary text-white shadow-lg shadow-blue-100' : (i === 2 ? 'bg-primary text-white shadow-lg shadow-blue-100 animate-pulse-slow' : 'bg-slate-100 text-slate-400')}`}>
+                                                    <span className="material-symbols-outlined text-sm">{i < 2 ? 'check' : (i === 2 ? 'fact_check' : 'edit_note')}</span>
+                                                </div>
+                                                <span className={`mt-3 text-xs font-bold ${i === 2 ? 'text-primary' : (i < 2 ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400')}`}>{step}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 rounded-2xl p-6 flex items-center gap-6">
+                                        <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center text-primary"><span className="material-symbols-outlined">history_edu</span></div>
+                                        <div className="flex-1">
+                                            <p className="font-bold text-blue-900 dark:text-blue-300">稿件审核中</p>
+                                            <p className="text-sm text-blue-700 dark:text-blue-400 mt-1">你上传的作品《星河低语时》正在由编辑团队人工审核中。预计 1 个工作日内反馈结果。</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    {[
+                                        { title: '发布作品', desc: '开始创建你的连载故事。', icon: 'post_add', color: 'bg-blue-50 text-blue-600' },
+                                        { title: '征文活动', desc: '参与夏季赛，赢取百万奖金。', icon: 'auto_stories', color: 'bg-amber-50 text-amber-600' },
+                                        { title: '等级权益', desc: '解锁勋章，获得更高收益。', icon: 'workspace_premium', color: 'bg-emerald-50 text-emerald-600' }
+                                    ].map(item => (
+                                        <div key={item.title} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-primary transition-all cursor-pointer group">
+                                            <div className={`w-12 h-12 ${item.color} rounded-xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-all`}>
+                                                <span className="material-symbols-outlined text-2xl font-bold">{item.icon}</span>
+                                            </div>
+                                            <h4 className="font-bold group-hover:text-primary">{item.title}</h4>
+                                            <p className="text-xs text-slate-400 mt-1">{item.desc}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="bg-slate-800 rounded-2xl p-8 text-white relative overflow-hidden flex items-center">
+                                    <div className="relative z-10 max-w-lg">
+                                        <span className="px-2 py-0.5 bg-primary text-[10px] font-bold rounded uppercase">Hot</span>
+                                        <h4 className="text-xl font-bold mt-2">点众作家学院：新人写作进阶指南</h4>
+                                        <p className="text-slate-400 text-sm mt-2">专业编辑带你避开新人最容易踩的 10 个坑。本周更新至第三章。</p>
+                                        <button className="mt-6 px-6 py-2 bg-white text-slate-900 text-sm font-bold rounded-full">立即免费阅读</button>
+                                    </div>
+                                    <span className="material-symbols-outlined text-[160px] absolute right-4 opacity-10">school</span>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        // Screen 5: Profile Info
+        const ProfileInfo = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-background-dark">
+                    <Navbar isDashboard />
+                    <main className="max-w-4xl mx-auto py-10 px-4 w-full">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800">
+                            <header className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
+                                <div className="flex items-center gap-4 text-primary"><span className="material-symbols-outlined text-3xl">account_circle</span><h2 className="text-lg font-bold">作者信息</h2></div>
+                                <button className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg"><span className="material-symbols-outlined">more_horiz</span></button>
+                            </header>
+                            
+                            <div className="p-10 flex flex-col items-center">
+                                <div className="w-32 h-32 rounded-full border-4 border-slate-50 dark:border-slate-800 shadow-sm bg-cover mb-4" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBHTCi8PzMaJ_kQy4dyoAvzYFLyuGIjXwn_qO742b4tF4FjpOnm_mr7j0ZX-B78ICciUaF5h1h9M2BmNnKGCJkGPi9aVE05cFEhpNohLcaZ7gntl_wanGYl7JKYqGXmjoPD0Z6McBJi5UAQdbQ14RkoIW8M-158Mw3HZcnq3Aj-DLiRohg-HYt27W46zGs7CRzfFpblfxGzbPQtRJ0kehAIRjFTFgHlFUZO2pa6d0qrXagROUWDKEeMIdQolkXrUU4DEW3lzp07M_k")'}}></div>
+                                <h3 className="text-2xl font-bold">青灯逐梦</h3>
+                                <p className="text-primary text-sm font-medium mt-1">星火创作者中心认证作者</p>
+                                <p className="text-slate-400 text-sm">UID: 88293410</p>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-4 px-10 py-4">
+                                {[{n: '128', l: '发布'}, {n: '15.6k', l: '粉丝'}, {n: '3.2k', l: '获赞'}].map(s => (
+                                    <div key={s.l} className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl text-center">
+                                        <p className="text-2xl font-bold">{s.n}</p>
+                                        <p className="text-xs text-slate-500 uppercase">{s.l}</p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="px-10 py-8 space-y-4">
+                                <h4 className="font-bold flex items-center gap-2"><span className="material-symbols-outlined text-primary">info</span>基本信息</h4>
+                                <div className="border-b border-slate-100 dark:border-slate-800 py-3 flex justify-between"><span className="text-slate-500">笔名</span><span>青灯逐梦</span></div>
+                                <div className="border-b border-slate-100 dark:border-slate-800 py-3 flex justify-between"><span className="text-slate-500">创作领域</span><span>都市、奇幻</span></div>
+                            </div>
+                            <div className="px-10 pb-10">
+                                <button onClick={() => navigate('/dashboard')} className="w-full h-12 bg-primary text-white font-bold rounded-xl">返回工作台</button>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<LoginScreen />} />
+                        <Route path="/onboarding" element={<OnboardingSelection />} />
+                        <Route path="/info-setup/:type" element={<InfoSetup />} />
+                        <Route path="/upload-manuscript" element={<UploadManuscript />} />
+                        <Route path="/status" element={<StatusScreen />} />
+                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/profile" element={<ProfileInfo />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
